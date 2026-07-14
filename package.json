@@ -1,0 +1,17 @@
+{
+  "name": "scout-base",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scout Base — admin panel for scout troop records",
+  "workspaces": [
+    "packages/shared"
+  ],
+  "scripts": {
+    "build": "npm run build -w packages/shared",
+    "typecheck": "npm run typecheck -w packages/shared",
+    "test": "npm run test -w packages/shared"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

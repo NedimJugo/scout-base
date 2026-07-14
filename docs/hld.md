@@ -1,0 +1,47 @@
+# Scout Base — High-Level Design
+
+This document describes the system at a high level and is extended as the system grows.
+Individual architecture decisions live in the [ADR](adr/) records, and module details in the [LLD](lld/) documents.
+
+## Context and goals
+
+The troop currently keeps its records in a single Excel file with 11 sheets (members, activities, skills,
+LZV, awards, roles...). The file is copied around by hand, data gets duplicated, and mistakes
+(wrong dates, phone numbers in different formats, the same person entered twice) go unnoticed.
+
+The goal is a web application that:
+
+- keeps one validated record of members, parents and activities,
+- calculates age, category and the suggested unit automatically instead of having them typed in,
+- enforces the troop's rules (LZV level order, one person per role, parental consent),
+- produces reports for meetings and the scout association without copying data by hand,
+- imports the existing Excel file once and clearly shows what could not be imported automatically.
+
+Out of scope (for now): a mobile app, online fee payments, communication with parents.
+
+## Users and roles
+
+| Role | What they do |
+|---|---|
+| Admin | Manages users and catalogs, has access to everything |
+| Troop leader | Runs the whole troop, assigns awards and roles |
+| Unit leader | Sees and edits only the members of their own unit |
+| Read only | Browses the records without contact details |
+
+## Architecture
+
+```text
+┌──────────────┐   HTTPS/JSON    ┌──────────────┐    SQL     ┌──────────────┐
+│  Web client  │ ──────────────▶ │   REST API   │ ─────────▶ │  PostgreSQL  │
+│    (SPA)     │ ◀────────────── │   (Node.js)  │ ◀───────── │              │
+└──────────────┘                 └──────────────┘            └──────────────┘
+        ▲                                ▲
+        └──────── packages/shared ───────┘
+           (validation and domain rules)
+```
+
+- **packages/shared** — Zod schemas and pure domain rules (age, categories, LZV, phone numbers).
+  The same code validates the form in the browser and the request on the server.
+- **apps/api** — REST API, authentication, business rules that need the database, reports and import.
+- **apps/web** — SPA for the troop's members.
+- Everything lives in one repository (npm workspaces), see [ADR-0001](adr/0001-monorepo-npm-workspaces.md).
