@@ -5,3 +5,4 @@
 ## ADR — architecture decisions
 
 - [ADR-0001: Monorepo with npm workspaces](adr/0001-monorepo-npm-workspaces.md)
+- [ADR-0002: Zod schemas as shared validation](adr/0002-zod-shared-validation.md)
