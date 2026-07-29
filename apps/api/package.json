@@ -1,0 +1,17 @@
+{
+  "name": "@scout-base/api",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "db:generate": "node prisma/run-prisma.mjs generate",
+    "db:migrate": "node prisma/run-prisma.mjs migrate deploy",
+    "db:migrate:dev": "node prisma/run-prisma.mjs migrate dev"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "prisma": "^6.5.0"
+  }
+}
