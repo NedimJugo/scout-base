@@ -26,6 +26,12 @@ enum GuardianRelation {
   GUARDIAN
 }
 
+enum ParticipantRole {
+  PARTICIPANT
+  LEADER
+  HELPER
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   email        String   @unique @db.VarChar(255)
@@ -94,6 +100,8 @@ model Member {
   leadingUnits   Unit[]                @relation("UnitLeader")
   guardians      MemberGuardian[]
   unitHistory    MemberUnitHistory[]
+  roles          MemberRole[]
+  participations ActivityParticipant[]
 
   @@index([lastName, firstName])
   @@index([currentUnitId])
@@ -145,6 +153,83 @@ model MemberUnitHistory {
 
   @@index([memberId, startDate])
   @@map("member_unit_history")
+}
+
+model Role {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String   @unique @db.VarChar(80)
+  description    String?  @db.VarChar(300)
+  isUniqueActive Boolean  @default(false) @map("is_unique_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  memberRoles MemberRole[]
+
+  @@map("roles")
+}
+
+model MemberRole {
+  id        String    @id @default(uuid()) @db.Uuid
+  memberId  String    @map("member_id") @db.Uuid
+  roleId    String    @map("role_id") @db.Uuid
+  startDate DateTime  @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  notes     String?   @db.VarChar(500)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@index([memberId, roleId])
+  @@map("member_roles")
+}
+
+model ActivityType {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique @db.VarChar(80)
+  color     String   @default("#2F5D50") @db.VarChar(7)
+  icon      String   @default("tent") @db.VarChar(30)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  activities Activity[]
+
+  @@map("activity_types")
+}
+
+model Activity {
+  id             String    @id @default(uuid()) @db.Uuid
+  name           String    @db.VarChar(150)
+  activityTypeId String    @map("activity_type_id") @db.Uuid
+  startDate      DateTime  @map("start_date") @db.Date
+  endDate        DateTime? @map("end_date") @db.Date
+  location       String?   @db.VarChar(150)
+  description    String?   @db.Text
+  organizer      String?   @db.VarChar(150)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  activityType ActivityType          @relation(fields: [activityTypeId], references: [id], onDelete: Restrict)
+  participants ActivityParticipant[]
+
+  @@index([startDate])
+  @@map("activities")
+}
+
+model ActivityParticipant {
+  id         String          @id @default(uuid()) @db.Uuid
+  memberId   String          @map("member_id") @db.Uuid
+  activityId String          @map("activity_id") @db.Uuid
+  role       ParticipantRole @default(PARTICIPANT)
+  placement  String?         @db.VarChar(100)
+  notes      String?         @db.VarChar(500)
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  member   Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, activityId])
+  @@map("activity_participants")
 }
 
 model AuditLog {
