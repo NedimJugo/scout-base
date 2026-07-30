@@ -102,6 +102,9 @@ model Member {
   unitHistory    MemberUnitHistory[]
   roles          MemberRole[]
   participations ActivityParticipant[]
+  skills         MemberSkill[]
+  progressions   MemberProgression[]
+  awards         MemberAward[]
 
   @@index([lastName, firstName])
   @@index([currentUnitId])
@@ -230,6 +233,97 @@ model ActivityParticipant {
 
   @@unique([memberId, activityId])
   @@map("activity_participants")
+}
+
+model Skill {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(80)
+  category    String?  @db.VarChar(60)
+  description String?  @db.VarChar(500)
+  icon        String   @default("compass") @db.VarChar(30)
+  color       String   @default("#4B6B4F") @db.VarChar(7)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  memberSkills MemberSkill[]
+
+  @@map("skills")
+}
+
+model MemberSkill {
+  id           String   @id @default(uuid()) @db.Uuid
+  memberId     String   @map("member_id") @db.Uuid
+  skillId      String   @map("skill_id") @db.Uuid
+  achievedDate DateTime @map("achieved_date") @db.Date
+  confirmedBy  String?  @map("confirmed_by") @db.VarChar(100)
+  notes        String?  @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  skill  Skill  @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, skillId])
+  @@map("member_skills")
+}
+
+model ProgressionLevel {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(80)
+  order       Int      @unique
+  category    String?  @db.VarChar(60)
+  color       String   @default("#C2562B") @db.VarChar(7)
+  description String?  @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  memberProgressions MemberProgression[]
+
+  @@map("progression_levels")
+}
+
+model MemberProgression {
+  id             String   @id @default(uuid()) @db.Uuid
+  memberId       String   @map("member_id") @db.Uuid
+  levelId        String   @map("level_id") @db.Uuid
+  achievedDate   DateTime @map("achieved_date") @db.Date
+  isOverride     Boolean  @default(false) @map("is_override")
+  overrideReason String?  @map("override_reason") @db.VarChar(300)
+  notes          String?  @db.VarChar(500)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  member Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  level  ProgressionLevel @relation(fields: [levelId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, levelId])
+  @@map("member_progression")
+}
+
+model Award {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(120)
+  description String?  @db.VarChar(500)
+  color       String   @default("#B5832A") @db.VarChar(7)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  memberAwards MemberAward[]
+
+  @@map("awards")
+}
+
+model MemberAward {
+  id            String   @id @default(uuid()) @db.Uuid
+  memberId      String   @map("member_id") @db.Uuid
+  awardId       String   @map("award_id") @db.Uuid
+  awardedDate   DateTime @map("awarded_date") @db.Date
+  justification String?  @db.VarChar(1000)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  award  Award  @relation(fields: [awardId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, awardId])
+  @@map("member_awards")
 }
 
 model AuditLog {
