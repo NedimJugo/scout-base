@@ -32,6 +32,18 @@ enum ParticipantRole {
   HELPER
 }
 
+enum FeeStatus {
+  PAID
+  PARTIAL
+  UNPAID
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  OTHER
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   email        String   @unique @db.VarChar(255)
@@ -46,6 +58,7 @@ model User {
 
   unit            Unit?            @relation("UnitUserScope", fields: [unitId], references: [id], onDelete: SetNull)
   auditLogs       AuditLog[]
+  reportTemplates ReportTemplate[]
 
   @@map("users")
 }
@@ -105,6 +118,7 @@ model Member {
   skills         MemberSkill[]
   progressions   MemberProgression[]
   awards         MemberAward[]
+  fees           MembershipFee[]
 
   @@index([lastName, firstName])
   @@index([currentUnitId])
@@ -324,6 +338,40 @@ model MemberAward {
 
   @@unique([memberId, awardId])
   @@map("member_awards")
+}
+
+model MembershipFee {
+  id            String         @id @default(uuid()) @db.Uuid
+  memberId      String         @map("member_id") @db.Uuid
+  year          Int
+  amount        Decimal        @db.Decimal(10, 2)
+  paidAmount    Decimal        @default(0) @map("paid_amount") @db.Decimal(10, 2)
+  status        FeeStatus      @default(UNPAID)
+  paymentDate   DateTime?      @map("payment_date") @db.Date
+  paymentMethod PaymentMethod? @map("payment_method")
+  notes         String?        @db.VarChar(500)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, year])
+  @@index([year, status])
+  @@map("membership_fees")
+}
+
+model ReportTemplate {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(120)
+  description String?  @db.VarChar(400)
+  definition  Json
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@map("report_templates")
 }
 
 model AuditLog {
