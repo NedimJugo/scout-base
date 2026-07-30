@@ -4,12 +4,15 @@
   "private": true,
   "description": "Scout Base — admin panel for scout troop records",
   "workspaces": [
-    "packages/shared"
+    "packages/shared",
+    "apps/api"
   ],
   "scripts": {
     "build": "npm run build -w packages/shared",
     "typecheck": "npm run typecheck -w packages/shared",
-    "test": "npm run test -w packages/shared"
+    "test": "npm run test -w packages/shared",
+    "db:generate": "npm run db:generate -w apps/api",
+    "db:migrate": "npm run db:migrate -w apps/api"
   },
   "devDependencies": {
     "typescript": "^5.8.2"

@@ -45,3 +45,20 @@ Out of scope (for now): a mobile app, online fee payments, communication with pa
 - **apps/api** — REST API, authentication, business rules that need the database, reports and import.
 - **apps/web** — SPA for the troop's members.
 - Everything lives in one repository (npm workspaces), see [ADR-0001](adr/0001-monorepo-npm-workspaces.md).
+
+## Data model (overview)
+
+The central entity is the **member**. Grouped around it are:
+
+- **organisation** — units, history of moves between units, roles and terms,
+- **parents/guardians** — an M:N relation, because one parent can have several children in the troop,
+- **progress** — skills, LZV levels, awards and decorations,
+- **activities** — competitions, trips, camps and member participation,
+- **membership fees** — one record per member and year,
+- **system** — application users, saved report templates and the audit log.
+
+Catalogs (units, roles, skills, LZV levels, awards, activity types) are database tables
+rather than enum values, so the troop can change them without a new release.
+Members are never physically deleted (soft delete), so the history stays complete.
+
+Details: [LLD — data model](lld/data-model.md), database decision: [ADR-0003](adr/0003-postgresql-prisma.md).

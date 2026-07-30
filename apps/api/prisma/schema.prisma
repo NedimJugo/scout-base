@@ -1,0 +1,392 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum UserRole {
+  ADMIN
+  TROOP_LEADER
+  UNIT_LEADER
+  READ_ONLY
+}
+
+enum GuardianRelation {
+  MOTHER
+  FATHER
+  GUARDIAN
+}
+
+enum ParticipantRole {
+  PARTICIPANT
+  LEADER
+  HELPER
+}
+
+enum FeeStatus {
+  PAID
+  PARTIAL
+  UNPAID
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  OTHER
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  firstName    String   @map("first_name") @db.VarChar(50)
+  lastName     String   @map("last_name") @db.VarChar(50)
+  role         UserRole @default(READ_ONLY)
+  unitId       String?  @map("unit_id") @db.Uuid
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  unit            Unit?            @relation("UnitUserScope", fields: [unitId], references: [id], onDelete: SetNull)
+  auditLogs       AuditLog[]
+  reportTemplates ReportTemplate[]
+
+  @@map("users")
+}
+
+model Unit {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique @db.VarChar(60)
+  minAge    Int      @map("min_age")
+  maxAge    Int      @map("max_age")
+  color     String   @db.VarChar(7)
+  icon      String   @db.VarChar(30)
+  leaderId  String?  @map("leader_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  leader         Member?             @relation("UnitLeader", fields: [leaderId], references: [id], onDelete: SetNull)
+  currentMembers Member[]            @relation("CurrentUnit")
+  unitHistory    MemberUnitHistory[]
+  scopedUsers    User[]              @relation("UnitUserScope")
+
+  @@map("units")
+}
+
+model Member {
+  id                        String    @id @default(uuid()) @db.Uuid
+  legacyExcelId             Int?      @unique @map("legacy_excel_id")
+  firstName                 String    @map("first_name") @db.VarChar(50)
+  lastName                  String    @map("last_name") @db.VarChar(50)
+  nickname                  String?   @db.VarChar(50)
+  gender                    Gender    @default(OTHER)
+  dateOfBirth               DateTime? @map("date_of_birth") @db.Date
+  joinDate                  DateTime? @map("join_date") @db.Date
+  phone                     String?   @db.VarChar(20)
+  email                     String?   @db.VarChar(255)
+  address                   String?   @db.VarChar(200)
+  active                    Boolean   @default(true)
+  isHistorical              Boolean   @default(false) @map("is_historical")
+  exitDate                  DateTime? @map("exit_date") @db.Date
+  exitReason                String?   @map("exit_reason") @db.VarChar(300)
+  notes                     String?   @db.Text
+  photoUrl                  String?   @map("photo_url") @db.VarChar(500)
+  currentUnitId             String?   @map("current_unit_id") @db.Uuid
+  dataProcessingConsent     Boolean   @default(false) @map("data_processing_consent")
+  dataProcessingConsentDate DateTime? @map("data_processing_consent_date") @db.Date
+  photoConsent              Boolean   @default(false) @map("photo_consent")
+  photoConsentDate          DateTime? @map("photo_consent_date") @db.Date
+  createdAt                 DateTime  @default(now()) @map("created_at")
+  updatedAt                 DateTime  @updatedAt @map("updated_at")
+  deletedAt                 DateTime? @map("deleted_at")
+
+  currentUnit    Unit?                 @relation("CurrentUnit", fields: [currentUnitId], references: [id], onDelete: SetNull)
+  leadingUnits   Unit[]                @relation("UnitLeader")
+  guardians      MemberGuardian[]
+  unitHistory    MemberUnitHistory[]
+  roles          MemberRole[]
+  participations ActivityParticipant[]
+  skills         MemberSkill[]
+  progressions   MemberProgression[]
+  awards         MemberAward[]
+  fees           MembershipFee[]
+
+  @@index([lastName, firstName])
+  @@index([currentUnitId])
+  @@index([active, deletedAt])
+  @@map("members")
+}
+
+model Guardian {
+  id        String   @id @default(uuid()) @db.Uuid
+  firstName String   @map("first_name") @db.VarChar(50)
+  lastName  String   @map("last_name") @db.VarChar(50)
+  phone     String   @db.VarChar(20)
+  email     String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  members MemberGuardian[]
+
+  @@index([phone])
+  @@map("guardians")
+}
+
+model MemberGuardian {
+  id         String           @id @default(uuid()) @db.Uuid
+  memberId   String           @map("member_id") @db.Uuid
+  guardianId String           @map("guardian_id") @db.Uuid
+  relation   GuardianRelation @default(GUARDIAN)
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  member   Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  guardian Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, guardianId])
+  @@map("member_guardians")
+}
+
+model MemberUnitHistory {
+  id               String    @id @default(uuid()) @db.Uuid
+  memberId         String    @map("member_id") @db.Uuid
+  unitId           String    @map("unit_id") @db.Uuid
+  startDate        DateTime  @map("start_date") @db.Date
+  endDate          DateTime? @map("end_date") @db.Date
+  isManualOverride Boolean   @default(false) @map("is_manual_override")
+  notes            String?   @db.VarChar(300)
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  unit   Unit   @relation(fields: [unitId], references: [id], onDelete: Restrict)
+
+  @@index([memberId, startDate])
+  @@map("member_unit_history")
+}
+
+model Role {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String   @unique @db.VarChar(80)
+  description    String?  @db.VarChar(300)
+  isUniqueActive Boolean  @default(false) @map("is_unique_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  memberRoles MemberRole[]
+
+  @@map("roles")
+}
+
+model MemberRole {
+  id        String    @id @default(uuid()) @db.Uuid
+  memberId  String    @map("member_id") @db.Uuid
+  roleId    String    @map("role_id") @db.Uuid
+  startDate DateTime  @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  notes     String?   @db.VarChar(500)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@index([memberId, roleId])
+  @@map("member_roles")
+}
+
+model ActivityType {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique @db.VarChar(80)
+  color     String   @default("#2F5D50") @db.VarChar(7)
+  icon      String   @default("tent") @db.VarChar(30)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  activities Activity[]
+
+  @@map("activity_types")
+}
+
+model Activity {
+  id             String    @id @default(uuid()) @db.Uuid
+  name           String    @db.VarChar(150)
+  activityTypeId String    @map("activity_type_id") @db.Uuid
+  startDate      DateTime  @map("start_date") @db.Date
+  endDate        DateTime? @map("end_date") @db.Date
+  location       String?   @db.VarChar(150)
+  description    String?   @db.Text
+  organizer      String?   @db.VarChar(150)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  activityType ActivityType          @relation(fields: [activityTypeId], references: [id], onDelete: Restrict)
+  participants ActivityParticipant[]
+
+  @@index([startDate])
+  @@map("activities")
+}
+
+model ActivityParticipant {
+  id         String          @id @default(uuid()) @db.Uuid
+  memberId   String          @map("member_id") @db.Uuid
+  activityId String          @map("activity_id") @db.Uuid
+  role       ParticipantRole @default(PARTICIPANT)
+  placement  String?         @db.VarChar(100)
+  notes      String?         @db.VarChar(500)
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  member   Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, activityId])
+  @@map("activity_participants")
+}
+
+model Skill {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(80)
+  category    String?  @db.VarChar(60)
+  description String?  @db.VarChar(500)
+  icon        String   @default("compass") @db.VarChar(30)
+  color       String   @default("#4B6B4F") @db.VarChar(7)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  memberSkills MemberSkill[]
+
+  @@map("skills")
+}
+
+model MemberSkill {
+  id           String   @id @default(uuid()) @db.Uuid
+  memberId     String   @map("member_id") @db.Uuid
+  skillId      String   @map("skill_id") @db.Uuid
+  achievedDate DateTime @map("achieved_date") @db.Date
+  confirmedBy  String?  @map("confirmed_by") @db.VarChar(100)
+  notes        String?  @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  skill  Skill  @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, skillId])
+  @@map("member_skills")
+}
+
+model ProgressionLevel {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(80)
+  order       Int      @unique
+  category    String?  @db.VarChar(60)
+  color       String   @default("#C2562B") @db.VarChar(7)
+  description String?  @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  memberProgressions MemberProgression[]
+
+  @@map("progression_levels")
+}
+
+model MemberProgression {
+  id             String   @id @default(uuid()) @db.Uuid
+  memberId       String   @map("member_id") @db.Uuid
+  levelId        String   @map("level_id") @db.Uuid
+  achievedDate   DateTime @map("achieved_date") @db.Date
+  isOverride     Boolean  @default(false) @map("is_override")
+  overrideReason String?  @map("override_reason") @db.VarChar(300)
+  notes          String?  @db.VarChar(500)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  member Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  level  ProgressionLevel @relation(fields: [levelId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, levelId])
+  @@map("member_progression")
+}
+
+model Award {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(120)
+  description String?  @db.VarChar(500)
+  color       String   @default("#B5832A") @db.VarChar(7)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  memberAwards MemberAward[]
+
+  @@map("awards")
+}
+
+model MemberAward {
+  id            String   @id @default(uuid()) @db.Uuid
+  memberId      String   @map("member_id") @db.Uuid
+  awardId       String   @map("award_id") @db.Uuid
+  awardedDate   DateTime @map("awarded_date") @db.Date
+  justification String?  @db.VarChar(1000)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  award  Award  @relation(fields: [awardId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, awardId])
+  @@map("member_awards")
+}
+
+model MembershipFee {
+  id            String         @id @default(uuid()) @db.Uuid
+  memberId      String         @map("member_id") @db.Uuid
+  year          Int
+  amount        Decimal        @db.Decimal(10, 2)
+  paidAmount    Decimal        @default(0) @map("paid_amount") @db.Decimal(10, 2)
+  status        FeeStatus      @default(UNPAID)
+  paymentDate   DateTime?      @map("payment_date") @db.Date
+  paymentMethod PaymentMethod? @map("payment_method")
+  notes         String?        @db.VarChar(500)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, year])
+  @@index([year, status])
+  @@map("membership_fees")
+}
+
+model ReportTemplate {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(120)
+  description String?  @db.VarChar(400)
+  definition  Json
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@map("report_templates")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  action     String   @db.VarChar(30)
+  entityType String   @map("entity_type") @db.VarChar(50)
+  entityId   String?  @map("entity_id") @db.VarChar(64)
+  oldValues  Json?    @map("old_values")
+  newValues  Json?    @map("new_values")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
