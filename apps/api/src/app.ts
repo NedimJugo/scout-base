@@ -1,0 +1,38 @@
+import cookie from '@fastify/cookie';
+import cors from '@fastify/cors';
+import jwt from '@fastify/jwt';
+import multipart from '@fastify/multipart';
+import Fastify, { type FastifyInstance } from 'fastify';
+import { env } from './config/env.js';
+import { sendError } from './lib/errors.js';
+
+export async function buildApp(): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: env.NODE_ENV === 'development',
+  });
+
+  await app.register(cors, {
+    origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()),
+    credentials: true,
+  });
+
+  await app.register(cookie);
+  await app.register(jwt, {
+    secret: env.JWT_SECRET,
+  });
+  await app.register(multipart, {
+    limits: { fileSize: 15 * 1024 * 1024 }, // 15 MB
+  });
+
+  app.setErrorHandler((error, _request, reply) => {
+    return sendError(reply, error);
+  });
+
+  app.get('/api/health', async () => ({
+    status: 'ok',
+    service: 'scout-base-api',
+    timestamp: new Date().toISOString(),
+  }));
+
+  return app;
+}
