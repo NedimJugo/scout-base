@@ -3,15 +3,35 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
     "db:generate": "node prisma/run-prisma.mjs generate",
     "db:migrate": "node prisma/run-prisma.mjs migrate deploy",
-    "db:migrate:dev": "node prisma/run-prisma.mjs migrate dev"
+    "db:migrate:dev": "node prisma/run-prisma.mjs migrate dev",
+    "db:seed": "tsx src/seed.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^10.1.0",
+    "@fastify/jwt": "^9.0.4",
+    "@fastify/multipart": "^9.0.3",
     "@prisma/client": "^6.5.0",
-    "dotenv": "^16.4.7"
+    "@scout-base/shared": "1.0.0",
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "fastify": "^5.2.1",
+    "pdfmake": "^0.2.18",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
-    "prisma": "^6.5.0"
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.13.10",
+    "@types/pdfmake": "^0.2.10",
+    "prisma": "^6.5.0",
+    "vitest": "^3.0.9"
   }
 }
