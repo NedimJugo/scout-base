@@ -7,6 +7,7 @@
 - [ADR-0001: Monorepo with npm workspaces](adr/0001-monorepo-npm-workspaces.md)
 - [ADR-0002: Zod schemas as shared validation](adr/0002-zod-shared-validation.md)
 - [ADR-0003: PostgreSQL and Prisma](adr/0003-postgresql-prisma.md)
+- [ADR-0004: JWT in an httpOnly cookie](adr/0004-jwt-httponly-cookie.md)
 
 ## LLD — module details
 
