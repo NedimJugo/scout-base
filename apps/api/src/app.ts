@@ -5,6 +5,7 @@ import multipart from '@fastify/multipart';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { env } from './config/env.js';
 import { sendError } from './lib/errors.js';
+import { authRoutes } from './routes/auth.routes.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -33,6 +34,8 @@ export async function buildApp(): Promise<FastifyInstance> {
     service: 'scout-base-api',
     timestamp: new Date().toISOString(),
   }));
+
+  await app.register(authRoutes, { prefix: '/api/auth' });
 
   return app;
 }
