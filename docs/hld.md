@@ -62,3 +62,15 @@ rather than enum values, so the troop can change them without a new release.
 Members are never physically deleted (soft delete), so the history stays complete.
 
 Details: [LLD — data model](lld/data-model.md), database decision: [ADR-0003](adr/0003-postgresql-prisma.md).
+
+## Security and privacy
+
+The records include data about minors, so privacy is a requirement, not an extra:
+
+- login with email and password (bcrypt), session as a JWT in an httpOnly cookie ([ADR-0004](adr/0004-jwt-httponly-cookie.md)),
+- permissions are checked on the server for every request; the frontend only hides what the user is not allowed to do anyway,
+- a unit leader is restricted to their own unit at the database query level,
+- the read-only role never receives phone numbers, emails or parent contacts,
+- every change to the records is written to the audit log (who, what, when, old and new values).
+
+Details: [LLD — authentication and roles](lld/auth-and-roles.md).

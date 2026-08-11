@@ -11,4 +11,5 @@
 
 ## LLD — module details
 
+- [Authentication and roles](lld/auth-and-roles.md)
 - [Data model](lld/data-model.md)
