@@ -4,3 +4,4 @@ export * from './domain/progression-rules.js';
 export * from './schemas/common.schema.js';
 export * from './schemas/auth.schema.js';
 export * from './schemas/member.schema.js';
+export * from './schemas/catalog.schema.js';
