@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+  }
+
+  /* Subtle warm paper texture overlay */
+  body {
+    background-image: radial-gradient(var(--contour-stroke) 0.75px, transparent 0.75px);
+    background-size: 24px 24px;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Fraunces', 'Zilla Slab', Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-rust);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stamp-like toast animation */
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.12) rotate(-2deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.98) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-stamp {
+  animation: stampIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Stitched scout patch animation */
+@keyframes stitchDash {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-stitch {
+  animation: stitchDash 650ms ease-out forwards;
+}
+
+/* Shimmer skeleton loader */
+@keyframes paperPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.skeleton-paper {
+  background-color: var(--color-surface-hover);
+  animation: paperPulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stamp,
+  .animate-stitch,
+  .skeleton-paper {
+    animation: none !important;
+  }
+}
+
+/* Print-friendly memorandum mode */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    background-image: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}

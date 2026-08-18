@@ -5,18 +5,23 @@
   "description": "Scout Base — admin panel for scout troop records",
   "workspaces": [
     "packages/shared",
-    "apps/api"
+    "apps/api",
+    "apps/web"
   ],
   "scripts": {
+    "dev": "concurrently -n API,WEB -c green,yellow \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "dev:api": "npm run dev -w apps/api",
-    "build": "npm run build -w packages/shared && npm run build -w apps/api",
-    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "build": "npm run build -w packages/shared && npm run build -w apps/api && npm run build -w apps/web",
+    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w apps/api && npm run typecheck -w apps/web",
     "test": "npm run test -w packages/shared",
+    "test:e2e": "npm run test:e2e -w apps/web",
     "db:generate": "npm run db:generate -w apps/api",
     "db:migrate": "npm run db:migrate -w apps/api",
     "db:seed": "npm run db:seed -w apps/api"
   },
   "devDependencies": {
+    "concurrently": "^9.1.2",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"
   }

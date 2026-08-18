@@ -1,0 +1,60 @@
+:root {
+  /* Palette: field journal / topographic map (light) */
+  --color-forest: #1F3D2B;
+  --color-forest-soft: #2C543C;
+  --color-olive: #6B7F4E;
+  --color-paper: #F4EFE4;
+  --color-surface: #FBF8F1;
+  --color-surface-hover: #EFE8D8;
+  --color-rust: #C2562B;
+  --color-rust-hover: #A64620;
+  --color-ink: #1E1E1A;
+  --color-ink-muted: #5C594E;
+  --color-border: #D8CEBC;
+  --color-border-strong: #B9AC96;
+
+  /* Earthy semantic tones (WCAG AA compliant) */
+  --color-success: #2A6340;
+  --color-success-bg: #E3EFE7;
+  --color-warning: #9B6712;
+  --color-warning-bg: #F6ECD6;
+  --color-danger: #9B2E24;
+  --color-danger-bg: #F7E3E1;
+  --color-info: #285C69;
+  --color-info-bg: #E1EEF1;
+
+  /* Spacing & Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --contour-stroke: rgba(31, 61, 43, 0.08);
+  --paper-grain-opacity: 0.035;
+}
+
+[data-theme="dark"] {
+  /* Palette: campfire night (dark) */
+  --color-forest: #2D553D;
+  --color-forest-soft: #3B6B4E;
+  --color-olive: #8AA168;
+  --color-paper: #141A15;
+  --color-surface: #1B231D;
+  --color-surface-hover: #242F27;
+  --color-rust: #DF6F42;
+  --color-rust-hover: #EE8255;
+  --color-ink: #EFE8D8;
+  --color-ink-muted: #ABA391;
+  --color-border: #2F3B31;
+  --color-border-strong: #465749;
+
+  --color-success: #64B281;
+  --color-success-bg: rgba(42, 99, 64, 0.28);
+  --color-warning: #E2A84B;
+  --color-warning-bg: rgba(155, 103, 18, 0.28);
+  --color-danger: #E26B5E;
+  --color-danger-bg: rgba(155, 46, 36, 0.28);
+  --color-info: #6CB0C0;
+  --color-info-bg: rgba(40, 92, 105, 0.28);
+
+  --contour-stroke: rgba(239, 232, 216, 0.06);
+  --paper-grain-opacity: 0.04;
+}

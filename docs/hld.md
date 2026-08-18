@@ -74,3 +74,15 @@ The records include data about minors, so privacy is a requirement, not an extra
 - every change to the records is written to the audit log (who, what, when, old and new values).
 
 Details: [LLD — authentication and roles](lld/auth-and-roles.md).
+
+## Frontend
+
+The web client is an Angular SPA ([ADR-0005](adr/0005-angular-signals.md)):
+
+- standalone components, signals and zoneless change detection,
+- every page is lazy loaded, so the initial bundle stays small,
+- a small in-house data fetching layer (cache by key, invalidation after mutations),
+- forms use the same Zod schemas as the API, so error messages are identical in both places,
+- a "field journal" visual identity: Tailwind with custom tokens, light and dark theme.
+
+In development the Angular dev server proxies `/api` to the API; in production nginx does that.
