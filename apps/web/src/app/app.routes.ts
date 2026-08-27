@@ -1,9 +1,24 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth.guard';
+import { AppShellComponent } from './layout/app-shell';
 
 export const routes: Routes = [
   {
-    path: 'design-system',
-    loadComponent: () => import('./pages/design-system.page').then((m) => m.DesignSystemPage),
+    path: 'login',
+    loadComponent: () => import('./pages/login.page').then((m) => m.LoginPage),
   },
-  { path: '**', redirectTo: 'design-system' },
+  {
+    path: '',
+    component: AppShellComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'design-system' },
+      {
+        path: 'design-system',
+        loadComponent: () =>
+          import('./pages/design-system.page').then((m) => m.DesignSystemPage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
 ];
