@@ -12,7 +12,11 @@ export const routes: Routes = [
     component: AppShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'design-system' },
+      { path: '', pathMatch: 'full', redirectTo: 'settings' },
+      {
+        path: 'settings',
+        loadComponent: () => import('./pages/settings.page').then((m) => m.SettingsPage),
+      },
       {
         path: 'design-system',
         loadComponent: () =>

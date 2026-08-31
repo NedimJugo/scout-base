@@ -21,6 +21,14 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
+  {
+    to: '/settings',
+    label: 'Postavke i šifarnici',
+    shortLabel: 'Postavke',
+    icon: Icons.Settings,
+    roles: ['ADMIN', 'TROOP_LEADER'],
+    chapter: '08',
+  },
   { to: '/design-system', label: 'Design System', shortLabel: 'Dizajn', icon: Icons.Palette, chapter: '09' },
 ];
 
