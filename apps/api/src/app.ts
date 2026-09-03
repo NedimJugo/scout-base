@@ -8,6 +8,7 @@ import { sendError } from './lib/errors.js';
 import { adminRoutes } from './routes/admin.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { catalogRoutes } from './routes/catalogs.routes.js';
+import { memberRoutes } from './routes/members.routes.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -38,6 +39,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   }));
 
   await app.register(authRoutes, { prefix: '/api/auth' });
+  await app.register(memberRoutes, { prefix: '/api/members' });
   await app.register(catalogRoutes, { prefix: '/api/catalogs' });
   await app.register(adminRoutes, { prefix: '/api/admin' });
 
