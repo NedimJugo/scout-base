@@ -18,6 +18,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/members.page').then((m) => m.MembersPage),
       },
       {
+        path: 'members/:id',
+        loadComponent: () =>
+          import('./pages/member-profile.page').then((m) => m.MemberProfilePage),
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./pages/settings.page').then((m) => m.SettingsPage),
       },
