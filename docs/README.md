@@ -9,6 +9,7 @@
 - [ADR-0003: PostgreSQL and Prisma](adr/0003-postgresql-prisma.md)
 - [ADR-0004: JWT in an httpOnly cookie](adr/0004-jwt-httponly-cookie.md)
 - [ADR-0005: Angular with signals and in-house UI components](adr/0005-angular-signals.md)
+- [ADR-0006: LZV order with a deliberate override](adr/0006-lzv-order-override.md)
 
 ## LLD — module details
 
