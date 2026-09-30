@@ -13,6 +13,7 @@
 
 ## LLD — module details
 
+- [Skills, LZV, awards and roles](lld/achievements-lzv.md)
 - [Authentication and roles](lld/auth-and-roles.md)
 - [Data model](lld/data-model.md)
 - [Members and guardians](lld/members.md)
