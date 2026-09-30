@@ -27,6 +27,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/activities.page').then((m) => m.ActivitiesPage),
       },
       {
+        path: 'achievements',
+        loadComponent: () => import('./pages/achievements.page').then((m) => m.AchievementsPage),
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./pages/settings.page').then((m) => m.SettingsPage),
       },
