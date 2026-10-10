@@ -6,3 +6,4 @@ export * from './schemas/auth.schema.js';
 export * from './schemas/member.schema.js';
 export * from './schemas/activity.schema.js';
 export * from './schemas/catalog.schema.js';
+export * from './schemas/report.schema.js';

@@ -86,3 +86,15 @@ The web client is an Angular SPA ([ADR-0005](adr/0005-angular-signals.md)):
 - a "field journal" visual identity: Tailwind with custom tokens, light and dark theme.
 
 In development the Angular dev server proxies `/api` to the API; in production nginx does that.
+
+## Reports
+
+Reports are the main reason the records are kept at all (meetings, the scout association, competitions).
+Instead of a dozen hand-written reports there is a single **report engine**:
+
+- a report is a JSON definition: entity, columns, filter groups (AND/OR), grouping, aggregation and chart,
+- allowed fields and operators are whitelisted in the shared package ([ADR-0007](adr/0007-report-dsl-whitelist.md)),
+- the troop's preset reports are just predefined definitions,
+- the result can be exported to Excel, PDF (troop letterhead) or CSV, or saved as a template.
+
+Details: [LLD — reports](lld/reports.md).
