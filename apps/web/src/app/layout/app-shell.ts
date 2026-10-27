@@ -25,6 +25,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/activities', label: 'Aktivnosti', shortLabel: 'Aktivnosti', icon: Icons.Tent, chapter: '03' },
   { to: '/achievements', label: 'Dodjele i funkcije', shortLabel: 'Dodjele', icon: Icons.Award, chapter: '04' },
   { to: '/fees', label: 'Članarine', shortLabel: 'Članarine', icon: Icons.Coins, chapter: '05' },
+  { to: '/reports', label: 'Izvještaji', shortLabel: 'Izvještaji', icon: Icons.BarChart3, chapter: '06' },
   {
     to: '/settings',
     label: 'Postavke i šifarnici',
