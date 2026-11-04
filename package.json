@@ -18,7 +18,8 @@
     "test:e2e": "npm run test:e2e -w apps/web",
     "db:generate": "npm run db:generate -w apps/api",
     "db:migrate": "npm run db:migrate -w apps/api",
-    "db:seed": "npm run db:seed -w apps/api"
+    "db:seed": "npm run db:seed -w apps/api",
+    "data:generate-xlsx": "tsx scripts/generate-sample-xlsx.ts"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
