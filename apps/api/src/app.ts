@@ -11,6 +11,7 @@ import { adminRoutes } from './routes/admin.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { catalogRoutes } from './routes/catalogs.routes.js';
 import { feeRoutes } from './routes/fees.routes.js';
+import { importRoutes } from './routes/import.routes.js';
 import { memberRoutes } from './routes/members.routes.js';
 import { reportRoutes } from './routes/reports.routes.js';
 
@@ -49,6 +50,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(feeRoutes, { prefix: '/api/fees' });
   await app.register(catalogRoutes, { prefix: '/api/catalogs' });
   await app.register(reportRoutes, { prefix: '/api/reports' });
+  await app.register(importRoutes, { prefix: '/api/import' });
   await app.register(adminRoutes, { prefix: '/api/admin' });
 
   return app;
