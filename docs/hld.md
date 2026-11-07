@@ -98,3 +98,14 @@ Instead of a dozen hand-written reports there is a single **report engine**:
 - the result can be exported to Excel, PDF (troop letterhead) or CSV, or saved as a template.
 
 Details: [LLD — reports](lld/reports.md).
+
+## One-time Excel import
+
+The existing `Scout_Base.xlsx` is imported in two steps ([ADR-0008](adr/0008-excel-import-dry-run.md)):
+first an analysis without writing to the database, then a confirmation. The import never guesses: similar names,
+invalid phone numbers and unclear rows end up on a list for manual review.
+
+The real records never go into the repository; for development and tests there is a generator
+of synthetic data in the same format ([ADR-0009](adr/0009-synthetic-demo-data.md)).
+
+Details: [LLD — Excel import](lld/excel-import.md).

@@ -11,3 +11,6 @@ test-results/
 
 .angular/
 out-tsc/
+
+# Real troop records (personal data) never go into the repository
+data/*.xlsx
