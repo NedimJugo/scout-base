@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
 import { prisma } from './lib/prisma.js';
+import { commitExcelImport } from './services/excel-import.service.js';
+import { buildSampleWorkbook } from './dev/sample-workbook.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 for (const candidate of [
@@ -62,7 +64,7 @@ async function seed() {
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'ScoutAdmin2026!';
   const adminHash = await bcrypt.hash(adminPassword, 10);
 
-  await prisma.user.upsert({
+  const adminUser = await prisma.user.upsert({
     where: { email: adminEmail },
     update: {},
     create: {
@@ -115,6 +117,27 @@ async function seed() {
       active: true,
     },
   });
+
+  // 5. Auto-import Scout_Base.xlsx if present and members table is empty
+  const existingCount = await prisma.member.count();
+  if (existingCount === 0) {
+    const xlsxCandidates = [
+      path.resolve(process.cwd(), '../../data/Scout_Base.xlsx'),
+      path.resolve(process.cwd(), 'data/Scout_Base.xlsx'),
+      '/app/data/Scout_Base.xlsx',
+    ];
+    const xlsxPath = xlsxCandidates.find((p) => fs.existsSync(p));
+    if (xlsxPath) {
+      console.log(`Found ${xlsxPath}, running the initial import...`);
+    } else {
+      console.log('No Scout_Base.xlsx in data/, importing synthetic demo data.');
+    }
+    const buf = xlsxPath ? fs.readFileSync(xlsxPath) : await buildSampleWorkbook();
+    const summary = await commitExcelImport(buf, adminUser.id);
+    console.log('Import summary:', JSON.stringify(summary.counts, null, 2));
+  } else {
+    console.log(`Database already has ${existingCount} members, skipping the initial Excel import.`);
+  }
 
   console.log('Seed finished. Admin login:', adminEmail);
 }
