@@ -27,6 +27,14 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/fees', label: 'Članarine', shortLabel: 'Članarine', icon: Icons.Coins, chapter: '05' },
   { to: '/reports', label: 'Izvještaji', shortLabel: 'Izvještaji', icon: Icons.BarChart3, chapter: '06' },
   {
+    to: '/import',
+    label: 'Excel import',
+    shortLabel: 'Import',
+    icon: Icons.FileSpreadsheet,
+    roles: ['ADMIN', 'TROOP_LEADER'],
+    chapter: '07',
+  },
+  {
     to: '/settings',
     label: 'Postavke i šifarnici',
     shortLabel: 'Postavke',
