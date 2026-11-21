@@ -12,7 +12,11 @@ export const routes: Routes = [
     component: AppShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'members' },
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./pages/dashboard.page').then((m) => m.DashboardPage),
+      },
       {
         path: 'members',
         loadComponent: () => import('./pages/members.page').then((m) => m.MembersPage),

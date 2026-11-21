@@ -10,6 +10,7 @@ import { activityRoutes } from './routes/activities.routes.js';
 import { adminRoutes } from './routes/admin.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { catalogRoutes } from './routes/catalogs.routes.js';
+import { dashboardRoutes } from './routes/dashboard.routes.js';
 import { feeRoutes } from './routes/fees.routes.js';
 import { importRoutes } from './routes/import.routes.js';
 import { memberRoutes } from './routes/members.routes.js';
@@ -44,6 +45,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   }));
 
   await app.register(authRoutes, { prefix: '/api/auth' });
+  await app.register(dashboardRoutes, { prefix: '/api' });
   await app.register(memberRoutes, { prefix: '/api/members' });
   await app.register(activityRoutes, { prefix: '/api/activities' });
   await app.register(achievementRoutes, { prefix: '/api/achievements' });
