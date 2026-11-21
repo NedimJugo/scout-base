@@ -21,6 +21,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
+  { to: '/', label: 'Pregled odreda', shortLabel: 'Početna', icon: Icons.Compass, chapter: '01' },
   { to: '/members', label: 'Članovi', shortLabel: 'Članovi', icon: Icons.Users, chapter: '02' },
   { to: '/activities', label: 'Aktivnosti', shortLabel: 'Aktivnosti', icon: Icons.Tent, chapter: '03' },
   { to: '/achievements', label: 'Dodjele i funkcije', shortLabel: 'Dodjele', icon: Icons.Award, chapter: '04' },
