@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  signal,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { USER_ROLE_LABELS, type UserRole } from '@scout-base/shared';
@@ -10,6 +11,7 @@ import { AuthService } from '../core/auth.service';
 import { ThemeService } from '../core/theme.service';
 import { IconComponent, Icons, type IconData } from '../shared/ui/icon';
 import { TopographicBgComponent } from '../shared/ui/topographic-bg';
+import { CommandPaletteComponent } from './command-palette';
 
 interface NavItem {
   to: string;
@@ -55,9 +57,11 @@ const NAV_ITEMS: NavItem[] = [
     RouterLinkActive,
     IconComponent,
     TopographicBgComponent,
+    CommandPaletteComponent,
   ],
   host: {
     class: 'flex min-h-screen bg-paper text-ink',
+    '(window:keydown)': 'onKeyDown($event)',
   },
   template: `
     <!-- Desktop sidebar (field journal) -->
@@ -75,6 +79,19 @@ const NAV_ITEMS: NavItem[] = [
         </div>
       </div>
 
+      <div class="p-3 border-b border-border">
+        <button
+          type="button"
+          (click)="searchOpen.set(true)"
+          class="flex w-full items-center justify-between rounded-journal border border-border bg-paper px-3 py-2 text-xs text-ink-muted transition-colors hover:border-forest hover:text-ink"
+        >
+          <span class="inline-flex items-center gap-2">
+            <app-icon [img]="icons.Search" class="h-3.5 w-3.5" />
+            Brza pretraga...
+          </span>
+          <kbd class="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px]">Ctrl K</kbd>
+        </button>
+      </div>
 
       <nav aria-label="Glavna navigacija" class="flex-1 overflow-y-auto p-3 space-y-1">
         @for (item of visibleNav(); track item.to) {
@@ -144,6 +161,9 @@ const NAV_ITEMS: NavItem[] = [
           <span class="font-display text-base font-bold">Scout Base</span>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" (click)="searchOpen.set(true)" aria-label="Brza pretraga" class="rounded-journal p-1.5 hover:bg-white/10">
+            <app-icon [img]="icons.Search" class="h-4 w-4" />
+          </button>
           <button type="button" (click)="theme.toggle()" aria-label="Promijeni temu" class="rounded-journal p-1.5 hover:bg-white/10">
             <app-icon [img]="theme.theme() === 'dark' ? icons.Sun : icons.Flame" class="h-4 w-4" />
           </button>
@@ -175,6 +195,8 @@ const NAV_ITEMS: NavItem[] = [
         </a>
       }
     </nav>
+
+    <app-command-palette [open]="searchOpen()" (closed)="searchOpen.set(false)" />
   `,
 })
 export class AppShellComponent {
@@ -184,12 +206,20 @@ export class AppShellComponent {
 
   protected readonly icons = Icons;
   protected readonly roleLabels = USER_ROLE_LABELS;
+  protected readonly searchOpen = signal(false);
 
   protected readonly visibleNav = computed(() => {
     const user = this.auth.user();
     return NAV_ITEMS.filter((item) => !item.roles || (user && item.roles.includes(user.role)));
   });
   protected readonly mobileNav = computed(() => this.visibleNav().slice(0, 5));
+
+  protected onKeyDown(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.searchOpen.update((open) => !open);
+    }
+  }
 
   protected async logout(): Promise<void> {
     await this.auth.logout();
