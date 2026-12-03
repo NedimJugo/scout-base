@@ -109,3 +109,16 @@ The real records never go into the repository; for development and tests there i
 of synthetic data in the same format ([ADR-0009](adr/0009-synthetic-demo-data.md)).
 
 Details: [LLD — Excel import](lld/excel-import.md).
+
+## Deployment
+
+```text
+docker compose
+├── postgres   (postgres:17, volume scout_base_pgdata)
+├── api        (Node 22; on start: prisma migrate deploy + seed)
+└── web        (nginx: static Angular build + proxy /api → api:3001)
+```
+
+- One command (`docker compose up --build`) brings up the whole system.
+- Configuration goes through environment variables (`.env.example` is the starting point).
+- Migrations run automatically when the API container starts; the seed is idempotent.
