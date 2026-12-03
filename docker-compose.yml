@@ -17,5 +17,43 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: scout-base-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-scoutbase}:${POSTGRES_PASSWORD:-scoutbase_secret}@postgres:5432/${POSTGRES_DB:-scout_base}?schema=public
+      PORT: 3001
+      HOST: 0.0.0.0
+      NODE_ENV: production
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      JWT_SECRET: ${JWT_SECRET:-scout-base-change-me-in-production-32chars}
+      JWT_EXPIRES_IN: 7d
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@scoutbase.ba}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-ScoutAdmin2026!}
+      TROOP_NAME: ${TROOP_NAME:-Odred izviđača — Scout Base}
+      TROOP_CITY: ${TROOP_CITY:-Mostar}
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./data:/app/data
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: scout-base-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
 volumes:
   scout_base_pgdata:
