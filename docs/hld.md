@@ -122,3 +122,14 @@ docker compose
 - One command (`docker compose up --build`) brings up the whole system.
 - Configuration goes through environment variables (`.env.example` is the starting point).
 - Migrations run automatically when the API container starts; the seed is idempotent.
+
+## Backup and recovery
+
+- `scripts/backup-db.sh` / `scripts/backup-db.ps1` create a compressed, timestamped `pg_dump`.
+- Restoring is described in the README; the recommendation is a daily backup and a periodic restore test.
+
+## Known limitations and next steps
+
+- CI pipeline (build, tests and e2e on every pull request).
+- E2E tests only cover creating a member; reports and import need coverage too.
+- No notifications to parents (out of scope for the first version).
