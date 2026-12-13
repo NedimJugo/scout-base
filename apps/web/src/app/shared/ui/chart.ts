@@ -25,6 +25,12 @@ interface Margins {
 
 const DEFAULT_COLORS = ['#1F3D2B', '#C2562B', '#6B7F4E', '#2F6F73', '#B5832A', '#8C5327'];
 
+/** Shortens an X axis label to fit the column width (~6.5px per character at 12px). */
+function fitLabel(label: string, bandWidth: number): string {
+  const maxChars = Math.max(3, Math.floor((bandWidth - 4) / 6.5));
+  return label.length <= maxChars ? label : `${label.slice(0, maxChars - 1).trimEnd()}…`;
+}
+
 function niceMax(max: number): number {
   if (max <= 0) return 4;
   if (max <= 4) return 4;
@@ -112,7 +118,8 @@ function arcPath(cx: number, cy: number, outer: number, inner: number, start: nu
               font-size="12"
               fill="var(--color-ink-muted)"
             >
-              {{ point.name }}
+              <title>{{ point.name }}</title>
+              {{ point.axisLabel }}
             </text>
           }
           @if (type() === 'bar') {
@@ -224,7 +231,15 @@ export class ChartComponent {
           : `M ${x0} ${this.plotBottom()} L ${x0} ${cy + r} Q ${x0} ${cy} ${x0 + r} ${cy} ` +
             `L ${x0 + barWidth - r} ${cy} Q ${x0 + barWidth} ${cy} ${x0 + barWidth} ${cy + r} ` +
             `L ${x0 + barWidth} ${this.plotBottom()} Z`;
-      return { name: d.name, value: d.value, cx, cy, barPath, color: this.colorAt(idx, d) };
+      return {
+        name: d.name,
+        axisLabel: fitLabel(d.name, band),
+        value: d.value,
+        cx,
+        cy,
+        barPath,
+        color: this.colorAt(idx, d),
+      };
     });
   });
 
